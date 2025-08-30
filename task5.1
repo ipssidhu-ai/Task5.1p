@@ -1,0 +1,41 @@
+import RPi.GPIO as GPIO
+import tkinter as tk
+
+# --- GPIO setup ---
+GPIO.setmode(GPIO.BCM)
+led_pins = {"Red": 17, "Green": 27, "Blue": 22}
+
+for pin in led_pins.values():
+    GPIO.setup(pin, GPIO.OUT)
+    GPIO.output(pin, GPIO.LOW)
+
+# --- Functions ---
+def turn_on_led(color):
+    for led, pin in led_pins.items():
+        if led == color:
+            GPIO.output(pin, GPIO.HIGH)
+        else:
+            GPIO.output(pin, GPIO.LOW)
+
+def exit_program():
+    GPIO.cleanup()
+    root.destroy()
+
+# --- GUI Setup ---
+root = tk.Tk()
+root.title("RPi LED Controller")
+
+selected_color = tk.StringVar(value="None")
+
+# Radio buttons
+for color in led_pins.keys():
+    tk.Radiobutton(
+        root, text=color, variable=selected_color,
+        value=color, command=lambda c=color: turn_on_led(c)
+    ).pack(anchor="w")
+
+# Exit button
+tk.Button(root, text="Exit", command=exit_program).pack(pady=10)
+
+# Start GUI
+root.mainloop()
